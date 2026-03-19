@@ -1,9 +1,16 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { useCartStore } from '@/store/useCartStore';
+import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useCartStore } from "@/store/useCartStore";
+import Image from "next/image";
 
 interface Product {
   id: string;
@@ -38,14 +45,16 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="aspect-square bg-muted relative overflow-hidden">
         <picture>
           {product.imageUrl && <source srcSet={product.imageUrl} />}
-          <img
+          <Image
             src="/No_Image_Available.jpg"
             alt={product.name}
             className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-110"
             onError={(e) => {
               // Jika gambar dari source gagal dimuat (404/broken), hapus source dan gunakan fallback
-              e.currentTarget.parentElement?.querySelectorAll('source').forEach(s => s.remove());
-              e.currentTarget.src = '/No_Image_Available.jpg';
+              e.currentTarget.parentElement
+                ?.querySelectorAll("source")
+                .forEach((s) => s.remove());
+              e.currentTarget.src = "/No_Image_Available.jpg";
             }}
           />
         </picture>
@@ -58,7 +67,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </CardHeader>
       <CardContent className="p-4 pt-0 flex-1">
         <p className="text-sm text-muted-foreground line-clamp-2">
-          {product.description || 'No description available.'}
+          {product.description || "No description available."}
         </p>
       </CardContent>
       <CardFooter className="p-4 md:h-12 h-16 gap-2 flex items-center">

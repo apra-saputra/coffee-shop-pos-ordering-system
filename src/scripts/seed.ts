@@ -1,12 +1,18 @@
 import "dotenv/config";
 import { PrismaClient } from "@/generated/prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+// import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
 
-const connectionString = `${process.env.DATABASE_URL}`;
+// const connectionString = `${process.env.DATABASE_URL}`;
 
-const adapter = new PrismaBetterSqlite3({ url: connectionString });
+// const adapter = new PrismaBetterSqlite3({ url: connectionString });
 
-const prisma = new PrismaClient({ adapter });
+const adapterOnline = new PrismaLibSql({
+  url: process.env.TURSO_DATABASE_URL!,
+  authToken: process.env.TURSO_AUTH_TOKEN,
+});
+
+const prisma = new PrismaClient({ adapter: adapterOnline });
 
 async function main() {
   // Check if we already have categories to prevent duplicate seeding

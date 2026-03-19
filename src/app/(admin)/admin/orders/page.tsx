@@ -156,7 +156,7 @@ export default function AdminOrders() {
                     </TableCell>
                     <TableCell>
                       <div className="max-w-50 text-sm">
-                        {order.items.slice(0, 2).map((item, idx) => (
+                        {order.items.slice(0, 2).map((item) => (
                           <div key={item.id} className="truncate">
                             {item.quantity}x {item.product?.name || "Unknown"}
                           </div>

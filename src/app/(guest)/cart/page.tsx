@@ -1,15 +1,22 @@
-'use client';
+"use client";
 
-import { NextResponse } from 'next/server';
-import { useCartStore } from '@/store/useCartStore';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Trash2, Plus, Minus, CreditCard } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useCartStore } from "@/store/useCartStore";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Trash2, Plus, Minus, CreditCard } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import Image from "next/image";
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, totalPrice, clearCart } = useCartStore();
+  const { items, removeItem, updateQuantity, totalPrice, clearCart } =
+    useCartStore();
   const router = useRouter();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
@@ -18,13 +25,13 @@ export default function CartPage() {
     setIsCheckingOut(true);
 
     try {
-      const response = await fetch('/api/orders', {
-        method: 'POST',
+      const response = await fetch("/api/orders", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          items: items.map(item => ({
+          items: items.map((item) => ({
             productId: item.productId,
             quantity: item.quantity,
             price: item.price,
@@ -34,21 +41,21 @@ export default function CartPage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to create order');
+        throw new Error("Failed to create order");
       }
 
       const order = await response.json();
-      
+
       // Store the order ID in local storage to simulate user session for guests
-      const myOrders = JSON.parse(localStorage.getItem('myOrders') || '[]');
+      const myOrders = JSON.parse(localStorage.getItem("myOrders") || "[]");
       myOrders.push(order.id);
-      localStorage.setItem('myOrders', JSON.stringify(myOrders));
+      localStorage.setItem("myOrders", JSON.stringify(myOrders));
 
       clearCart();
       router.push(`/orders/${order.id}`);
     } catch (error) {
-      console.error('Checkout error:', error);
-      alert('Failed to checkout. Please try again.');
+      console.error("Checkout error:", error);
+      alert("Failed to checkout. Please try again.");
     } finally {
       setIsCheckingOut(false);
     }
@@ -61,7 +68,7 @@ export default function CartPage() {
         <p className="text-muted-foreground mb-8">
           Looks like you haven't added anything to your cart yet.
         </p>
-        <Button onClick={() => router.push('/')}>Browse Menu</Button>
+        <Button onClick={() => router.push("/")}>Browse Menu</Button>
       </div>
     );
   }
@@ -76,7 +83,7 @@ export default function CartPage() {
             <Card key={item.id} className="flex flex-row overflow-hidden">
               <div className="w-24 h-24 sm:w-32 sm:h-32 bg-muted shrink-0">
                 {item.imageUrl ? (
-                  <img
+                  <Image
                     src={item.imageUrl}
                     alt={item.name}
                     className="w-full h-full object-cover"
@@ -90,8 +97,12 @@ export default function CartPage() {
               <div className="flex flex-col flex-1 p-4">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="font-semibold text-lg line-clamp-1">{item.name}</h3>
-                    <p className="text-primary font-medium">${item.price.toFixed(2)}</p>
+                    <h3 className="font-semibold text-lg line-clamp-1">
+                      {item.name}
+                    </h3>
+                    <p className="text-primary font-medium">
+                      ${item.price.toFixed(2)}
+                    </p>
                   </div>
                   <Button
                     variant="ghost"
@@ -102,19 +113,23 @@ export default function CartPage() {
                     <Trash2 className="h-5 w-5" />
                   </Button>
                 </div>
-                
+
                 <div className="mt-auto pt-4 flex items-center gap-4">
                   <div className="flex items-center border rounded-md h-9">
                     <Button
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 rounded-none"
-                      onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
+                      onClick={() =>
+                        updateQuantity(item.id, Math.max(1, item.quantity - 1))
+                      }
                       disabled={item.quantity <= 1}
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
-                    <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
+                    <span className="w-8 text-center text-sm font-medium">
+                      {item.quantity}
+                    </span>
                     <Button
                       variant="ghost"
                       size="icon"
